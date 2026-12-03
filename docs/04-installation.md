@@ -12,6 +12,9 @@ Tout le monde utilise **la même version : Godot 4.7.2 (standard, pas .NET)**. U
 
 ---
 
+> Dépôt : https://github.com/Hsouna-M/TrashCrash (accès sur invitation).
+> HTTPS (`https://github.com/…`) est le plus simple pour commencer ; SSH (`git@github.com:Hsouna-M/TrashCrash.git`) évite de retaper ses identifiants.
+
 ## Windows 10 / 11
 
 ### 1. Git
@@ -36,8 +39,8 @@ git config --global user.email "adresse@email"
 ### 3. Récupérer le projet
 ```powershell
 cd $HOME\Documents
-git clone <URL_DU_DEPOT>
-cd <nom-du-depot>
+git clone https://github.com/Hsouna-M/TrashCrash.git
+cd TrashCrash
 ```
 
 ### 4. Lancer le jeu
@@ -78,7 +81,7 @@ godot --version          # doit afficher 4.7.2.stable…
 
 ### 3. Récupérer et lancer
 ```bash
-git clone <URL_DU_DEPOT> && cd <nom-du-depot>
+git clone https://github.com/Hsouna-M/TrashCrash.git && cd TrashCrash
 godot --path poc            # jouer
 godot -e --path poc         # ouvrir l'éditeur
 ```
@@ -96,7 +99,7 @@ sudo apt install -y git openssh-client unzip curl
 ```
 Puis Godot exactement comme pour Fedora (étape 2), et :
 ```bash
-git clone <URL_DU_DEPOT> && cd <nom-du-depot>
+git clone https://github.com/Hsouna-M/TrashCrash.git && cd TrashCrash
 godot --path poc
 ```
 
