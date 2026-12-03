@@ -1,0 +1,19 @@
+# Fins de ligne LF partout : indispensable pour les scripts lancés sur le Raspberry Pi
+# (un .sh en CRLF venant de Windows ne s'exécute pas sur Linux).
+* text=auto eol=lf
+
+*.sh      text eol=lf
+*.gd      text eol=lf
+*.tscn    text eol=lf
+*.godot   text eol=lf
+*.cfg     text eol=lf
+*.json    text eol=lf
+*.md      text eol=lf
+*.svg     text eol=lf
+*.import  text eol=lf
+
+*.pdf     binary
+*.ttf     binary
+*.png     binary
+*.jpg     binary
+*.zip     binary

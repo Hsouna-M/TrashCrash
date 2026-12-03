@@ -1,0 +1,14 @@
+# Godot : cache d'import et exports (régénérés)
+.godot/
+build/
+*.tmp
+# Journaux
+log.txt
+test0.log
+# Systèmes
+.DS_Store
+Thumbs.db
+desktop.ini
+# Éditeurs
+.vscode/
+.idea/

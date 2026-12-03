@@ -1,0 +1,30 @@
+{
+  "level": {
+    "number": 1,
+    "name": "Cuisine",
+    "width": 6,
+    "height": 7,
+    "moves": 25,
+    "target_score": 2200,
+    "points": { "object": 30, "recycled": 100, "partial": 60, "residue_broken": 80 },
+    "co2_max": 10,
+    "co2_zones": [5, 8],
+    "stars": [3, 6],
+    "objects": ["canette", "bouteille_verre", "pot_yaourt", "boite_carton"],
+    "fact": "Le savais-tu ? Le verre se recycle sans fin : une bouteille peut redevenir une bouteille. (exemple, à sourcer)"
+  },
+  "objects": {
+    "canette":         { "name": "Canette",            "plural": "canettes",            "material": "Al"  },
+    "bouteille_verre": { "name": "Bouteille en verre", "plural": "bouteilles en verre", "material": "Ve"  },
+    "bouteille_eau":   { "name": "Bouteille d'eau",    "plural": "bouteilles d'eau",    "material": "PET" },
+    "pot_yaourt":      { "name": "Pot de yaourt",      "plural": "pots de yaourt",      "material": "Mix" },
+    "boite_carton":    { "name": "Boîte en carton",    "plural": "boîtes en carton",    "material": "Ca"  }
+  },
+  "materials": {
+    "Al":  { "name": "Aluminium recyclé",   "color": "#C5CED6", "texture": "",           "recyclability": "recyclable", "co2_kg": 0.0, "stats": { "resistance": 6, "weight": 1, "price": 3, "co2": 1 } },
+    "Ve":  { "name": "Verre",               "color": "#A8DCE5", "texture": "reflet",     "recyclability": "recyclable", "co2_kg": 0.0, "stats": { "resistance": 4, "weight": 4, "price": 2, "co2": 1 } },
+    "PET": { "name": "PET",                 "color": "#CFE6F5", "texture": "granules",   "recyclability": "recyclable", "co2_kg": 0.0, "stats": { "resistance": 5, "weight": 1, "price": 2, "co2": 1 } },
+    "Ca":  { "name": "Carton",              "color": "#D7B07D", "texture": "ondulation", "recyclability": "recyclable", "co2_kg": 0.0, "stats": { "resistance": 3, "weight": 1, "price": 1, "co2": 1 } },
+    "Mix": { "name": "Plastiques mélangés", "color": "#ECE6F3", "texture": "confettis",  "recyclability": "none",       "co2_kg": 2.8, "stats": { "resistance": 3, "weight": 1, "price": 1, "co2": 5 } }
+  }
+}
