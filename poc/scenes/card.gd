@@ -57,7 +57,7 @@ func _draw_help() -> void:
 	var y := 270.0
 	var lines := [
 		["recyclable", "Aligne 3 objets identiques : ils se démontent en un jeton matériau."],
-		["recyclable", "Aligne 3 jetons recyclables : ils partent à l'usine et rapportent des points."],
+		["recyclable", "Jetons recyclables alignés : direction l'usine. 4 pièces = points ×2, 5 = ×3."],
 		["none", "Non recyclable : un bloc résidu bloque la colonne et la jauge monte."],
 		["partial", "Atteins le score avant la fin des coups. Jauge dans le rouge : perdu !"],
 	]

@@ -42,8 +42,8 @@ Pendant les animations, les entrées sont bloquées.
 
 ```mermaid
 flowchart TD
-    O[3 objets identiques alignés] --> T[1 jeton matériau<br/>+30 points]
-    T --> X{3 jetons identiques alignés}
+    O[3, 4 ou 5 objets identiques alignés] --> T[1 jeton matériau<br/>+30 points ×1, ×2 ou ×3]
+    T --> X{3, 4 ou 5 jetons identiques alignés}
     X -->|recyclable| U[partent à l'usine<br/>+100 points, 0 CO₂]
     X -->|partiellement| P[partent à l'usine<br/>+60 points, un peu de CO₂]
     X -->|non recyclable| R[bloc résidu<br/>0 point, +2,8 kg CO₂<br/>colonne bloquée]
@@ -102,7 +102,7 @@ poc/
 | `partially_recycled` | 3 jetons partiels | usine + nuage CO₂ |
 | `residue_created` | 3 jetons non recyclables | chute du bloc, tremblement, nuage vers la jauge, cadenas |
 | `residue_broken` | recyclage voisin d'un résidu | fissures, éclats vers l'usine |
-| `scored` | points gagnés | « +100 » flottant, compteur |
+| `scored` | points gagnés (× chaîne × bonus 4/5) | « +100 » flottant, compteur |
 | `fell` / `refilled` | gravité / nouveaux objets | chute |
 | `shuffled` | plus de coup possible | la grille se mélange |
 | `game_over` | victoire / défaite | écran de fin |

@@ -16,6 +16,7 @@ Godot 4.7, GDScript, rendu Compatibilité, 1280 × 720. Testé sur PC (60 FPS) e
 | `assets/` | Icônes SVG (DA), polices Fredoka, Atkinson Hyperlegible et Poppins (OFL), logo du menu, sons WAV |
 | `tools/` | `generate_sfx.py` (régénère les sons), `extract_logo.py` (détoure le logo de la maquette) |
 | `tests/sim.gd` | Simulation de 120 parties sans graphismes (stats de difficulté) |
+| `tests/rules_check.gd` | Test des règles sur grilles fixes : alignements de 3, 4, 5 et leurs points |
 | `tests/menu_check.gd` | Test du menu : clics sur chaque bouton, clavier, sons, sauvegarde et reprise |
 | `pi/` | Scripts Raspberry Pi / RetroPie : lancement (`run.sh`, `Matiere en boucle.sh`), mise à jour (`update.sh`), première installation (`install.sh`) |
 
@@ -24,8 +25,8 @@ Godot 4.7, GDScript, rendu Compatibilité, 1280 × 720. Testé sur PC (60 FPS) e
 - **Perdu** si les coups sont épuisés avant l'objectif, **ou si la jauge CO₂ atteint la zone rouge (8 kg)**, même avec le score atteint.
 - Points (dans `data/cuisine.json`) : objets démontés 30, recyclage 100, recyclage partiel 60, résidu cassé 80 ; ×2, ×3… pour les réactions en chaîne. Créer un résidu ne rapporte rien et ajoute du CO₂.
 - De nouveaux objets tombent toujours du haut, **sauf sous un résidu** : la colonne reste bloquée tant qu'il n'est pas cassé (glisser une pièce sur le côté dans une case vide reste possible).
-- Un alignement consomme exactement 3 pièces. S'il n'y a plus de coup possible, la grille est mélangée.
-- Équilibrage : un bot glouton (`tests/sim.gd`) gagne environ 50 % des parties. À ajuster en playtest.
+- Un alignement de 4 ou 5 consomme toutes ses pièces et rapporte **×2** (4) ou **×3** (5 et plus) points (`length_bonus` dans le JSON), en plus du ×2, ×3 des réactions en chaîne. Il ne crée qu'un seul jeton, résidu ou dose de CO₂, comme un alignement de 3. S'il n'y a plus de coup possible, la grille est mélangée.
+- Équilibrage : un bot glouton (`tests/sim.gd`) gagne environ 70 % des parties (environ 52 % avant le bonus 4/5 ; l'objectif reste à 2200 pour que le niveau soit accueillant). À ajuster en playtest.
 
 ## Lancer sur le PC
 ```bash

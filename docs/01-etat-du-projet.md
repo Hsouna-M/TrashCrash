@@ -52,7 +52,7 @@ Les règles ont évolué après les premiers tests (elles **diffèrent du cahier
 | Remplissage | De nouveaux objets tombent toujours du haut, **sauf sous un résidu** |
 | Points | Objets démontés 30 · recyclage 100 · recyclage partiel 60 · résidu cassé 80 · ×2, ×3 en réaction en chaîne |
 | Résidu | 0 point, +2,8 kg de CO₂, bloque sa colonne |
-| Alignement de 4 ou 5 | Consomme exactement 3 pièces |
+| Alignement de 4 ou 5 | Consomme toutes ses pièces ; points ×2 (4) ou ×3 (5 et plus) ; un seul jeton / résidu |
 | Plus de coup possible | La grille se mélange |
 | Étoiles | Selon le CO₂ : 3 sous 3 kg, 2 sous 6 kg |
 

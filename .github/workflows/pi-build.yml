@@ -60,6 +60,12 @@ jobs:
           fi
           bash -n poc/pi/update.sh poc/pi/install.sh poc/pi/run.sh "poc/pi/Matiere en boucle.sh"
 
+      - name: Règles (alignements de 3, 4, 5)
+        run: |
+          G=~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          $G --headless --path poc -s tests/rules_check.gd 2>&1 | tee rules.log
+          grep -q "^RULES OK" rules.log || { echo "::error::Un test de règles a échoué."; exit 1; }
+
       - name: Simulation (120 parties)
         run: |
           G=~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64

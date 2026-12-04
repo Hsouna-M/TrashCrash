@@ -33,7 +33,7 @@
     - partial: +60 points and some CO₂
     - non-recyclable: a **residue block** appears; 0 points, +2.8 kg of CO₂, and its column is blocked
   - A recyclable match adjacent to a residue **breaks** it: +80 points, but the CO₂ stays.
-  - A match always consumes **exactly 3** pieces. Chain reactions multiply points (×2, ×3…).
+  - A match consumes **all** its pieces (3, 4 or 5). Matches of 4 score ×2 and matches of 5 or more score ×3: `level.length_bonus` in the JSON, `Board.size_multiplier()`. A long match still makes only one token, residue or CO₂ dose. Chain reactions multiply points as well (×2, ×3…).
 - **Refill:** after gravity, new objects fall from the top, **except under a residue**.
 - **Win:** reach the score target (**2200**) within the move limit (**25**).
 - **Lose:**

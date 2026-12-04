@@ -57,7 +57,7 @@ func _clone(b: Board) -> Board:
 	c.w = b.w; c.h = b.h; c.kind = b.kind.duplicate(); c.id = b.id.duplicate()
 	c.moves = b.moves; c.co2 = b.co2; c.co2_max = b.co2_max; c.co2_log = b.co2_log.duplicate(true)
 	c.objects = b.objects; c.materials = b.materials; c.state = b.state
-	c.spawn = b.spawn; c.points = b.points; c.target = b.target; c.co2_lose = b.co2_lose; c.score = b.score
+	c.spawn = b.spawn; c.points = b.points; c.length_bonus = b.length_bonus; c.target = b.target; c.co2_lose = b.co2_lose; c.score = b.score
 	return c
 
 

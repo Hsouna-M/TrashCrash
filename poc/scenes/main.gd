@@ -565,7 +565,11 @@ func _anim_refill(e: Dictionary) -> void:
 
 func _anim_scored(e: Dictionary) -> void:
 	var label := Painter.new(_paint_float_text)
-	label.text = "+%d" % e.points + (" ×%d" % e.chain if e.chain > 1 else "")
+	label.text = "+%d" % e.points
+	if int(e.get("size", 3)) >= 4:
+		label.text += "  %d alignés !" % int(e.size)     # bonus de longueur
+	if e.chain > 1:
+		label.text += " ×%d" % e.chain                    # réaction en chaîne
 	label.color = Art.YELLOW
 	label.position = cell_pos(e.at)
 	label.z_index = 20

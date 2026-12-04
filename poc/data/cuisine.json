@@ -7,6 +7,7 @@
     "moves": 25,
     "target_score": 2200,
     "points": { "object": 30, "recycled": 100, "partial": 60, "residue_broken": 80 },
+    "length_bonus": {"4": 2, "5": 3},
     "co2_max": 10,
     "co2_zones": [5, 8],
     "stars": [3, 6],

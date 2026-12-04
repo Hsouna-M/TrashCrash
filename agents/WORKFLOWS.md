@@ -12,7 +12,9 @@ Check the version with `godot --version`. If Godot is missing, see `docs/04-inst
 godot --headless --path poc --import
 godot --headless --path poc --quit-after 60 2>&1 | grep -E "ERROR|SCRIPT"
 
-# 2. Rules/balance: 120 greedy games, prints win rate, mean CO₂, mean score
+# 2. Rules: fixed boards, matches of 3/4/5 and their points; exit code 1 on failure
+godot --headless --path poc -s tests/rules_check.gd
+#    Balance: 120 greedy games, prints win rate, mean CO₂, mean score
 godot --headless --path poc -s tests/sim.gd
 
 # 3. Visual check (needs a display): plays itself, saves screenshots, then quits

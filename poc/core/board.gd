@@ -24,6 +24,7 @@ var co2_max := 10.0
 var co2_lose := 8.0      # entrée de la zone rouge = défaite
 var co2_log := {}        # matériau -> {count, kg}
 var points := {}
+var length_bonus := {}   # taille d'alignement (« 4 », « 5 ») -> multiplicateur de points
 var spawn: Array = []    # objets qui peuvent tomber du haut
 var objects := {}
 var materials := {}
@@ -40,6 +41,7 @@ func setup(content: Dictionary) -> void:
 	moves = int(level.moves)
 	target = int(level.target_score)
 	points = level.points
+	length_bonus = level.get("length_bonus", {})
 	spawn = level.objects
 	co2_max = float(level.co2_max)
 	co2_lose = float(level.co2_zones[1])
@@ -223,11 +225,10 @@ func _resolve_run(run: Array, ev: Array, prefer: Array) -> void:
 	for c in prefer:
 		if c in run:
 			center = c
-	# Un alignement consomme exactement 3 pièces, centrées sur la case jouée.
-	if run.size() > 3:
-		var ci: int = clampi(run.find(center), 1, run.size() - 2)
-		run = [run[ci - 1], run[ci], run[ci + 1]]
-		center = run[1]
+	# Un alignement de 4 ou 5 consomme toutes ses pièces et rapporte plus
+	# (multiplicateur « length_bonus » du JSON). Il ne produit qu'un jeton,
+	# un résidu ou une dose de CO₂, comme un alignement de 3.
+	var mult := size_multiplier(run.size())
 
 	if kk == OBJ:
 		var mat: String = objects[kid].material
@@ -236,7 +237,7 @@ func _resolve_run(run: Array, ev: Array, prefer: Array) -> void:
 		_put(center, TOK, mat)
 		ev.append({"type": "token_created", "cells": run, "center": center,
 				"material": mat, "object": kid})
-		_score(ev, "object", center)
+		_score(ev, "object", center, mult, run.size())
 		return
 
 	var m: Dictionary = materials[kid]
@@ -246,7 +247,7 @@ func _resolve_run(run: Array, ev: Array, prefer: Array) -> void:
 			for c in run:
 				_put(c, EMPTY, "")
 			ev.append({"type": "recycled", "cells": run, "material": kid})
-			_score(ev, "recycled", center)
+			_score(ev, "recycled", center, mult, run.size())
 			# Un recyclage à côté d'un résidu le casse (le CO₂ déjà émis reste).
 			var broken := {}
 			for c in run:
@@ -264,7 +265,7 @@ func _resolve_run(run: Array, ev: Array, prefer: Array) -> void:
 			_add_co2(kid, kg)
 			ev.append({"type": "partially_recycled", "cells": run, "material": kid,
 					"kg": kg, "co2": co2})
-			_score(ev, "partial", center)
+			_score(ev, "partial", center, mult, run.size())
 		_:
 			for c in run:
 				_put(c, EMPTY, "")
@@ -274,12 +275,26 @@ func _resolve_run(run: Array, ev: Array, prefer: Array) -> void:
 					"material": kid, "kg": kg, "co2": co2})
 
 
-func _score(ev: Array, what: String, at: Vector2i) -> void:
-	var pts := int(points.get(what, 0)) * _chain
+## Multiplicateur de points d'un alignement de n pièces : la plus grande entrée
+## de length_bonus ≤ n (ex. {"4": 2, "5": 3} → 3 pièces ×1, 4 ×2, 5 et plus ×3).
+func size_multiplier(n: int) -> int:
+	var best := 1
+	var best_len := 0
+	for key_len in length_bonus:
+		var l := int(key_len)
+		if l <= n and l > best_len:
+			best_len = l
+			best = int(length_bonus[key_len])
+	return best
+
+
+func _score(ev: Array, what: String, at: Vector2i, mult := 1, size := 3) -> void:
+	var pts := int(points.get(what, 0)) * _chain * mult
 	if pts <= 0:
 		return
 	score += pts
-	ev.append({"type": "scored", "points": pts, "score": score, "at": at, "chain": _chain})
+	ev.append({"type": "scored", "points": pts, "score": score, "at": at, "chain": _chain,
+			"size": size, "mult": mult})
 
 
 func _add_co2(mat: String, kg: float) -> void:

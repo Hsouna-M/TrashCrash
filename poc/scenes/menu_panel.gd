@@ -193,7 +193,7 @@ func _paint_settings() -> void:
 func _paint_how() -> void:
 	var steps := [
 		"Échange deux cases voisines pour aligner 3 objets identiques.",
-		"Les objets deviennent des jetons matériaux, avec leur fiche.",
+		"Les objets deviennent des jetons matériaux. 4 ou 5 alignés : points ×2 ou ×3 !",
 		"3 jetons recyclables alignés repartent à l'usine, sans CO₂.",
 		"Non recyclable : un résidu bloque la colonne et ajoute du CO₂.",
 		"Atteins %s points en %d coups, sous %d kg de CO₂." % [MenuStyle.thousands(int(level.get("target_score", 0))), int(level.get("moves", 0)), int(level.get("co2_zones", [5, 8])[1])],

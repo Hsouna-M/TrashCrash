@@ -37,7 +37,7 @@ poc/                  THE GAME (Godot 4.7.2 project)
 | `partially_recycled` | `cells, material, kg, co2` |
 | `residue_created` | `cells, center, material, kg, co2` |
 | `residue_broken` | `pos` |
-| `scored` | `points, score, at, chain` |
+| `scored` | `points, score, at, chain, size, mult` (`size` = match length; `mult` = length bonus) |
 | `fell` | `moves: [{from, to}]` |
 | `refilled` | `cells: [{pos, object, drop}]` |
 | `shuffled` | — |
