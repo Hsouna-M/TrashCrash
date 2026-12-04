@@ -1,20 +1,11 @@
 class_name Screens
 extends Node2D
-## Écran titre et écran de fin (bilan CO₂), dessinés par-dessus le jeu.
+## Écran de fin (bilan CO₂), dessiné par-dessus le jeu.
 
-var mode := ""          # "" | title | end
+var mode := ""          # "" | end
 var button := Rect2()
 var info := {}          # données de l'écran de fin
 var materials := {}
-var version := "dev"    # affiché en bas de l'écran titre (fichier VERSION à côté de l'exécutable)
-
-
-func show_title() -> void:
-	mode = "title"
-	button = Rect2(100, 484, 300, 72)
-	visible = true
-	modulate.a = 1.0
-	queue_redraw()
 
 
 func show_end(data: Dictionary) -> void:
@@ -33,46 +24,8 @@ func hide_all() -> void:
 
 
 func _draw() -> void:
-	if mode == "title":
-		_draw_title()
-	elif mode == "end":
+	if mode == "end":
 		_draw_end()
-
-
-func _draw_title() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Art.PAPER)
-	Art.text(self, Art.title_font, Vector2(96, 236), "Matière", 96, Art.INK)
-	Art.text(self, Art.title_font, Vector2(96, 336), "en boucle", 96, Art.INK)
-	draw_style_box(Art.box(Art.YELLOW, Art.YELLOW, 0, 7), Rect2(100, 362, 430, 14))
-	Art.text(self, Art.text_font, Vector2(100, 414), "Démonte les objets, recycle les matériaux,", 24, Art.INK)
-	Art.text(self, Art.text_font, Vector2(100, 444), "atteins le score sans passer dans le rouge.", 24, Art.INK)
-	Art.button(self, button, "Jouer")
-	Art.text(self, Art.text_font, Vector2(100, 612), "Appuie sur Entrée ou sur A pour jouer", 20, Art.INK_SOFT)
-	Art.text(self, Art.text_font, Vector2(100, 640), "Quitter : Échap ici, ou Select + Start à tout moment", 20, Art.INK_SOFT)
-	Art.text(self, Art.text_font, Vector2(1210, 690), "version " + version, 18, Art.INK_SOFT, 2)
-
-	# À droite : la boucle du jeu résumée pour qui passe devant le stand.
-	draw_style_box(Art.box(Art.SURFACE, Art.INK, 3, 24), Rect2(690, 120, 520, 500))
-	Art.draw_object_tile(self, Rect2(726, 170, 112, 112), "canette")
-	Art.draw_arrow(self, Vector2(852, 226), Vector2(896, 226))
-	Art.draw_token(self, Vector2(956, 226), 48, materials["Al"], "Al")
-	Art.draw_arrow(self, Vector2(1016, 226), Vector2(1060, 226))
-	draw_texture_rect(Art.tex["usine"], Rect2(1068, 172, 108, 108), false)
-	Art.text(self, Art.text_font, Vector2(782, 316), "objet", 20, Art.INK_SOFT, 1)
-	Art.text(self, Art.text_font, Vector2(956, 316), "matériau", 20, Art.INK_SOFT, 1)
-	Art.text(self, Art.text_font, Vector2(1122, 316), "usine", 20, Art.INK_SOFT, 1)
-	draw_line(Vector2(730, 352), Vector2(1170, 352), Art.GRID, 2)
-	var rows := [
-		["recyclable", "Recyclable", "des points, aucun CO₂"],
-		["partial", "Partiellement", "des points, mais un peu de CO₂"],
-		["none", "Non recyclable", "un bloc résidu bloque la colonne"],
-	]
-	var y := 404.0
-	for r in rows:
-		Art.draw_badge(self, Vector2(752, y - 7), 18, r[0])
-		Art.text(self, Art.bold_font, Vector2(786, y), r[1], 20, Art.INK)
-		Art.text(self, Art.text_font, Vector2(786, y + 26), r[2], 20, Art.INK_SOFT)
-		y += 74
 
 
 func _draw_end() -> void:

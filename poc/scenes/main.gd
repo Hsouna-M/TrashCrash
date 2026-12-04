@@ -32,21 +32,26 @@ var hud: Painter
 var card: Card
 var fx: Node2D
 var screens: Screens
+var menu: MainMenu
+var persist := true
 var _fps_timer := 0.0
 
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Art.PAPER)
 	Art.setup()
+	MenuStyle.setup()
+	Profile.load_all()
 	content = JSON.parse_string(FileAccess.get_file_as_string("res://data/cuisine.json"))
 	level = content.level
 	_build()
-	screens.version = _read_version()
-	screens.show_title()
+	menu.version = _read_version()
+	_show_menu(true)
 	var args := OS.get_cmdline_user_args()
 	if "--autoshot" in args:
+		persist = false
 		_autoshot(args[args.find("--autoshot") + 1] if args.size() > args.find("--autoshot") + 1 else "user://")
-	print("MATIERE | version=%s | arch=%s | driver=%s | gpu=%s" % [screens.version, Engine.get_architecture_name(),
+	print("MATIERE | version=%s | arch=%s | driver=%s | gpu=%s" % [menu.version, Engine.get_architecture_name(),
 			RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name()])
 
 
@@ -91,6 +96,16 @@ func _build() -> void:
 	screens = Screens.new()
 	screens.materials = content.materials
 	add_child(screens)
+	add_child(Sfx.new())
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	menu = MainMenu.new()
+	menu.setup(level)
+	menu.new_game.connect(_on_new_game)
+	menu.continue_game.connect(_on_continue)
+	menu.quit_game.connect(_on_quit)
+	layer.add_child(menu)
 
 
 func _process(delta: float) -> void:
@@ -131,12 +146,95 @@ func start_game() -> void:
 				tw.tween_property(t, "position", cell_pos(p), 0.3).set_delay(0.02 * (x + (board.h - y) * 2))
 				tw.tween_property(t, "modulate:a", 1.0, 0.2).set_delay(0.02 * (x + (board.h - y) * 2))
 	screens.hide_all()
+	menu.close()
 	phase = "play"
 	_redraw_all()
 
 
+func _show_menu(intro := false) -> void:
+	phase = "title"
+	cursor_visible = false
+	cursor_node.queue_redraw()
+	screens.hide_all()
+	menu.open(intro)
+
+
+func _on_new_game() -> void:
+	Profile.clear_game()
+	await _fade_menu()
+	start_game()
+
+
+func _on_continue() -> void:
+	await _fade_menu()
+	resume_game()
+
+
+func _on_quit() -> void:
+	await get_tree().create_timer(0.4).timeout
+	get_tree().quit()
+
+
+func _fade_menu() -> void:
+	var t := create_tween()
+	t.tween_property(menu, "modulate:a", 0.0, 0.2)
+	await t.finished
+
+
+func resume_game() -> void:
+	var data := Profile.load_game()
+	if data.is_empty() or not board.restore(content, data):
+		start_game()
+		return
+	for t in tiles.values():
+		t.queue_free()
+	tiles.clear()
+	locks.clear()
+	seen.clear()
+	for m in data.get("seen", []):
+		seen[str(m)] = true
+	selected = Vector2i(-1, -1)
+	cursor = Vector2i(2, board.h - 1)
+	shown_moves = board.moves
+	shown_score = board.score
+	for y in board.h:
+		for x in board.w:
+			var p := Vector2i(x, y)
+			var t := Tile.new()
+			match board.k(p):
+				Board.OBJ:
+					t.set_object(board.key(p))
+				Board.TOK:
+					t.set_token(board.key(p), content.materials[board.key(p)])
+				Board.RES:
+					t.set_residue()
+					locks[x] = locks.get(x, 0) + 1
+				_:
+					t.free()
+					continue
+			t.position = cell_pos(p)
+			tile_layer.add_child(t)
+			tiles[p] = t
+	gauge.value = board.co2
+	card.clear()
+	screens.hide_all()
+	menu.close()
+	phase = "play"
+	_redraw_all()
+
+
+func _save_progress() -> void:
+	if persist and board.state == "playing":
+		var data := board.snapshot()
+		data["seen"] = seen.keys()
+		Profile.save_game(data)
+
+
 func _end_game() -> void:
 	phase = "end"
+	if persist:
+		Profile.clear_game()
+		Profile.add_score("Toi", board.score)
 	var titles := {"won": "Objectif atteint !", "lost_co2": "Zone rouge : trop de CO₂ !",
 			"lost_moves": "Score non atteint"}
 	var won := board.state == "won"
@@ -164,13 +262,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			and Input.is_joy_button_pressed(event.device, JOY_BUTTON_START):
 		get_tree().quit()
 		return
+	if phase == "title":
+		return
 	if phase != "play":
 		var click: bool = event is InputEventMouseButton and event.pressed \
 				and event.button_index == MOUSE_BUTTON_LEFT and screens.button.has_point(get_global_mouse_position())
 		if event.is_action_pressed("ui_accept") or click:
 			start_game()
-		elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-			get_tree().quit()
+		elif event.is_action_pressed("ui_cancel"):
+			_show_menu()
 		return
 	if busy:
 		return
@@ -202,10 +302,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if selected.x >= 0:
 			_deselect()
 		else:
-			phase = "title"
-			cursor_visible = false
-			cursor_node.queue_redraw()
-			screens.show_title()
+			_show_menu()
 
 
 func _pick(p: Vector2i) -> void:
@@ -239,6 +336,7 @@ func _try_swap(a: Vector2i, b: Vector2i) -> void:
 		cursor = b
 	busy = false
 	cursor_node.queue_redraw()
+	_save_progress()
 	if board.state != "playing":
 		await get_tree().create_timer(0.5).timeout
 		_end_game()

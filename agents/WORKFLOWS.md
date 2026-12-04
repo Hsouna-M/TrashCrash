@@ -58,7 +58,7 @@ Pushing to `main` with changes under `poc/` triggers `.github/workflows/pi-build
 
 ### Checking a delivery
 - Check the Actions run is green, and that the release's `version.txt` matches the merge commit.
-- On the Pi: compare the version on the title screen, or `grep MATIERE ~/RetroPie/roms/ports/matiere/log.txt`.
+- On the Pi: compare the version shown bottom-left of the main menu (`MainMenu.version`, set from `main._read_version()`), or `grep MATIERE ~/RetroPie/roms/ports/matiere/log.txt`.
 
 ## Manual deploy to the Raspberry Pi (testing a branch, Pi offline)
 The Pi is reached over Ethernet shared from a dev PC: NetworkManager "shared" mode gives `10.42.0.x`, Windows ICS gives `192.168.137.x`. The user is `pi`. **Ask the user for the IP and password; never write them into the repo.**

@@ -50,6 +50,35 @@ func setup(content: Dictionary) -> void:
 	_generate()
 
 
+func snapshot() -> Dictionary:
+	return {
+		"kind": kind.duplicate(), "id": id.duplicate(), "moves": moves, "score": score,
+		"co2": co2, "co2_log": co2_log.duplicate(true),
+	}
+
+
+func restore(content: Dictionary, data: Dictionary) -> bool:
+	setup(content)
+	var expected := w * h
+	if not (data.get("kind") is Array and data.get("id") is Array):
+		return false
+	if (data.kind as Array).size() != expected or (data.id as Array).size() != expected:
+		return false
+	for i in expected:
+		var kk := int(data.kind[i])
+		var kid := str(data.id[i])
+		if kk < EMPTY or kk > RES or (kk != EMPTY and not (objects.has(kid) or materials.has(kid) or kk == RES)):
+			return false
+		kind[i] = kk
+		id[i] = kid
+	moves = int(data.get("moves", moves))
+	score = int(data.get("score", 0))
+	co2 = float(data.get("co2", 0.0))
+	co2_log = data.get("co2_log", {})
+	state = "playing"
+	return true
+
+
 # --- Accès -------------------------------------------------------------------
 
 func inside(p: Vector2i) -> bool:

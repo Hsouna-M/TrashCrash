@@ -142,7 +142,7 @@ flowchart LR
 1. Fusionner sa pull request sur `main`.
 2. Attendre que la tâche **« Build Pi »** soit verte dans l'onglet **Actions** du dépôt (environ 5 min). Si elle est rouge : le jeu ne se lance pas ou un script a une erreur, ouvrir la tâche pour lire le message. Le Pi garde alors la version précédente.
 3. Sur le Pi : **Ports → Matiere en boucle**. S'il a internet, il télécharge la nouvelle version (quelques secondes) puis démarre.
-4. Vérifier le numéro de version en bas de l'écran titre : c'est le début du numéro du commit (visible sur GitHub).
+4. Vérifier le numéro de version en bas à gauche du menu principal : c'est le début du numéro du commit (visible sur GitHub).
 
 **Personne n'a besoin d'installer les modèles d'export ni de brancher le Pi** pour ce cas.
 
