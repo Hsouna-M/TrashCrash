@@ -75,7 +75,7 @@ bash ~/RetroPie/roms/ports/"Matiere en boucle.sh"
 ## Mises à jour automatiques
 ```
 fusion sur main ──► GitHub Actions : vérifie + exporte pour le Pi ──► release « pi-latest »
-Pi : Ports → Matiere en boucle ──► update.sh (3 s max) ──► nouvelle version ? téléchargée ──► le jeu démarre
+Pi : Ports → Matiere en boucle ──► update.sh (8 s max) ──► nouvelle version ? téléchargée ──► le jeu démarre
 ```
 1. Une pull request est fusionnée sur `main` (et touche `poc/`).
 2. GitHub Actions (onglet **Actions**, tâche « Build Pi ») vérifie les scripts, lance la simulation, exporte pour le Pi et publie le résultat dans la release **`pi-latest`** (environ 5 minutes).
@@ -83,7 +83,7 @@ Pi : Ports → Matiere en boucle ──► update.sh (3 s max) ──► nouvell
 
 Vérifier la version : elle est affichée en bas de l'écran titre (ex. `version 3f2a1c9 · 2026-12-05`), et dans la ligne `MATIERE | version=…` de `log.txt` (le journal de la version précédente est gardé dans `log.previous.txt`).
 
-- **Pas d'internet** : la vérification abandonne après 3 secondes, le jeu démarre avec la version actuelle.
+- **Pas d'internet** : la vérification abandonne après 8 secondes au plus (immédiat si le Pi n'a aucun réseau), le jeu démarre avec la version actuelle.
 - **Téléchargement raté** (coupure, fichier abîmé) : l'ancienne version n'est pas touchée.
 - **Sauvegardes** (`~/.local/share/godot/app_userdata/`) : jamais touchées par la mise à jour.
 - **Forcer une mise à jour** depuis la console du Pi : `bash ~/RetroPie/roms/ports/matiere/update.sh`.

@@ -42,7 +42,7 @@ Source: `docs/Direction artistique – Jeu dev durable.pdf`. In code: `poc/scene
 
 ## Delivery pipeline (Pi auto-update)
 - **`update.sh` must never block or break the game launch.**
-  - Every network step needs a timeout: 3 s for the version check, 120 s for the download.
+  - Every network step needs a timeout: 8 s for the version check (with a 4 s connect timeout), 120 s for the download. On the Pi, the GitHub fetch takes about 3.3 s, because of two TLS handshakes across the redirect, so do not go below about 6 s.
   - Every failure exits 0 and leaves the current `matiere/` folder untouched.
   - Swap whole folders; never overwrite files in place.
 - `update.sh` and `install.sh` run on **Buster with bash 5.0 and curl 7.64**, as user `pi`, on a text console before X starts. Use only `curl`, `tar` and coreutils. Write messages in French and keep them short.

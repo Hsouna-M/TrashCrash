@@ -49,7 +49,7 @@ Pushing to `main` with changes under `poc/` triggers `.github/workflows/pi-build
 - The launcher `Matiere en boucle.sh` runs `matiere/update.sh` before `xinit`.
 - `update.sh` skips the update and lets the game start if:
   - `matiere/NO_UPDATE` exists
-  - `version.txt` can't be fetched within 3 s
+  - `version.txt` can't be fetched within 8 s
   - the version is the same as the local one
 - Otherwise it downloads the tarball, checks it with `tar -tzf`, extracts it next to the current folder, and swaps the folders. The old folder is kept until the swap succeeds, and the old `log.txt` is copied to `log.previous.txt`.
 - To test `update.sh` locally, point it at a fake release served by `python3 -m http.server`, using the `MATIERE_DIR` and `MATIERE_URL` env overrides.

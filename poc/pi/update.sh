@@ -14,7 +14,7 @@ WORK="$PARENT/.matiere-dl"
 
 [ -f "$GAME/NO_UPDATE" ] && exit 0                       # mises à jour désactivées (test d'une branche)
 
-remote="$(curl -fsSL --connect-timeout 3 --max-time 3 "$URL/version.txt" 2>/dev/null | head -c 100 | tr -d '\r\n')"
+remote="$(curl -fsSL --connect-timeout 4 --max-time 8 "$URL/version.txt" 2>/dev/null | head -c 100 | tr -d '\r\n')"
 [ -z "$remote" ] && exit 0                               # pas d'internet ou GitHub injoignable
 local_v="$(cat "$GAME/VERSION" 2>/dev/null | tr -d '\r\n')"
 [ "$remote" = "$local_v" ] && exit 0                     # déjà à jour

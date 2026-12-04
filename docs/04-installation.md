@@ -156,7 +156,7 @@ Au choix :
   Le Pi s'en souvient et se reconnecte seul. Les réseaux d'entreprise (identifiant + mot de passe, WPA2-Enterprise) demandent une autre commande.
 - **Câble Ethernet** vers un PC qui partage sa connexion (voir « Partager internet avec le Pi » plus haut).
 
-Sans internet, le Pi lance simplement la dernière version reçue (la vérification abandonne après 3 secondes).
+Sans internet, le Pi lance simplement la dernière version reçue (la vérification abandonne après 8 secondes au plus, souvent bien moins : sans réseau du tout, c'est immédiat).
 
 ### Premier lancement sur un nouveau Pi (une fois)
 Prérequis : X et le menu Ports installés (voir [`Plan – Hello Pi.md`](Plan%20–%20Hello%20Pi.md)), et internet. Sur le Pi (console : touche F4 dans EmulationStation) :

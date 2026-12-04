@@ -119,7 +119,7 @@ flowchart LR
     R -->|HTTPS, au lancement| U
     subgraph P[Raspberry Pi 4 — RetroPie]
         ES[EmulationStation<br/>menu Ports] --> S[Matiere en boucle.sh]
-        S --> U[update.sh<br/>3 s max, sinon on passe]
+        S --> U[update.sh<br/>8 s max, sinon on passe]
         U --> X[xinit]
         X --> RS[run.sh<br/>OpenGL 3.3 forcé, 1280×720]
         RS --> Jeu[matiere.arm32 + matiere.pck]
@@ -139,7 +139,7 @@ sequenceDiagram
     alt fichier NO_UPDATE présent
         U-->>L: rien à faire
     else
-        U->>G: version.txt (3 s max)
+        U->>G: version.txt (8 s max)
         alt pas de réponse ou même version
             G-->>U: —
             U-->>L: rien à faire
