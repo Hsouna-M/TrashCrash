@@ -21,4 +21,4 @@ Fait avec **Godot 4.7.2**, pour **PC** et **Raspberry Pi 4 / RetroPie**.
 Une branche par tâche, une Pull Request relue par quelqu'un d'autre : [docs/05-contribuer.md](docs/05-contribuer.md).
 
 ## Licences
-Polices Fredoka et Atkinson Hyperlegible : SIL Open Font License (`poc/assets/fonts/OFL-*.txt`).
+Polices Fredoka, Atkinson Hyperlegible et Poppins : SIL Open Font License (`poc/assets/fonts/OFL-*.txt`).
