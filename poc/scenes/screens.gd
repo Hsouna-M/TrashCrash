@@ -47,7 +47,7 @@ func _draw_title() -> void:
 	Art.text(self, Art.text_font, Vector2(100, 414), "Démonte les objets, recycle les matériaux,", 24, Art.INK)
 	Art.text(self, Art.text_font, Vector2(100, 444), "atteins le score sans passer dans le rouge.", 24, Art.INK)
 	Art.button(self, button, "Jouer")
-	Art.text(self, Art.text_font, Vector2(100, 612), "Entrée ou bouton A pour jouer", 20, Art.INK_SOFT)
+	Art.text(self, Art.text_font, Vector2(100, 612), "Appuie sur Entrée ou sur A pour jouer", 20, Art.INK_SOFT)
 	Art.text(self, Art.text_font, Vector2(100, 640), "Quitter : Échap ici, ou Select + Start à tout moment", 20, Art.INK_SOFT)
 	Art.text(self, Art.text_font, Vector2(1210, 690), "version " + version, 18, Art.INK_SOFT, 2)
 
