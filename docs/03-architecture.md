@@ -109,15 +109,54 @@ poc/
 
 ## Déploiement
 
+### Livraison automatique (cas normal)
 ```mermaid
 flowchart LR
-    subgraph PC[PC de développement]
-        G[Godot 4.7.2] -->|export Linux arm32| E[matiere.arm32<br/>matiere.pck]
+    subgraph GH[GitHub]
+        M[main] -->|push / fusion| A[Action « Build Pi »<br/>.github/workflows/pi-build.yml]
+        A -->|1. vérifie les scripts<br/>2. simulation 120 parties<br/>3. export Linux arm32| R[Release pi-latest<br/>matiere-pi.tar.gz<br/>version.txt]
     end
-    E -->|scp par câble Ethernet<br/>ou clé USB| P
+    R -->|HTTPS, au lancement| U
     subgraph P[Raspberry Pi 4 — RetroPie]
         ES[EmulationStation<br/>menu Ports] --> S[Matiere en boucle.sh]
-        S -->|xinit| R[run.sh<br/>OpenGL 3.3 forcé, 1280×720]
-        R --> Jeu[matiere.arm32]
+        S --> U[update.sh<br/>3 s max, sinon on passe]
+        U --> X[xinit]
+        X --> RS[run.sh<br/>OpenGL 3.3 forcé, 1280×720]
+        RS --> Jeu[matiere.arm32 + matiere.pck]
     end
+```
+
+### Mise à jour sur le Pi, pas à pas
+```mermaid
+sequenceDiagram
+    participant J as Joueur
+    participant L as Matiere en boucle.sh
+    participant U as update.sh
+    participant G as GitHub (pi-latest)
+    participant D as dossier matiere/
+    J->>L: Ports → Matiere en boucle
+    L->>U: lance la vérification
+    alt fichier NO_UPDATE présent
+        U-->>L: rien à faire
+    else
+        U->>G: version.txt (3 s max)
+        alt pas de réponse ou même version
+            G-->>U: —
+            U-->>L: rien à faire
+        else nouvelle version
+            G-->>U: version différente
+            U->>G: matiere-pi.tar.gz
+            U->>U: vérifie l'archive, l'extrait à côté
+            U->>D: remplace le dossier d'un coup (l'ancien est gardé si erreur)
+            U-->>L: mis à jour
+        end
+    end
+    L->>J: xinit run.sh → le jeu démarre
+```
+
+### Installation à la main (tester une branche)
+```mermaid
+flowchart LR
+    G[Godot 4.7.2 sur le PC] -->|export Linux arm32| E[matiere.arm32<br/>matiere.pck]
+    E -->|scp par câble Ethernet<br/>ou clé USB<br/>+ fichier NO_UPDATE| P[Pi : ~/RetroPie/roms/ports/matiere/]
 ```

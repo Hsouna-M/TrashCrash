@@ -35,6 +35,19 @@ Source: `docs/Direction artistique – Jeu dev durable.pdf`. In code: `poc/scene
   - the POC runs 60 FPS idle and about 46 FPS in heavy animation, at 720p (`run.sh` sets `xrandr -s 1280x720`)
   - keep idle frames free of redraws; no shaders or heavy particles
 - Buster apt repos moved to `legacy.raspbian.org`.
+- **Pi networking:**
+  - NetworkManager (`nmcli`, version 1.14) manages `wlan0`, and `dhcpcd` keeps `eth0` (`99-keep-eth0.conf`, plus `denyinterfaces wlan0` in `dhcpcd.conf`).
+  - Don't hand `eth0` to NetworkManager: SSH runs over that link.
+  - The Ethernet link dropped right after this change, and the cause hasn't been found yet. Check `eth0` first if the Pi is unreachable.
+
+## Delivery pipeline (Pi auto-update)
+- **`update.sh` must never block or break the game launch.**
+  - Every network step needs a timeout: 3 s for the version check, 120 s for the download.
+  - Every failure exits 0 and leaves the current `matiere/` folder untouched.
+  - Swap whole folders; never overwrite files in place.
+- `update.sh` and `install.sh` run on **Buster with bash 5.0 and curl 7.64**, as user `pi`, on a text console before X starts. Use only `curl`, `tar` and coreutils. Write messages in French and keep them short.
+- `main` ships to the Pi. Don't merge anything that fails the parse check or the sim.
+- The release asset names and the `pi-latest` tag are an interface between the CI and the deployed `update.sh`. Changing them breaks every Pi already installed. Keep them stable, or keep the old names alongside the new ones.
 
 ## GDScript pitfalls already hit
 - **Don't name a method `_set`, `_get`, `_init` or `_draw`** unless you mean to override the built-in (`_set` clashed in `board.gd`).
@@ -47,3 +60,4 @@ Source: `docs/Direction artistique – Jeu dev durable.pdf`. In code: `poc/scene
 ## Process
 - Don't change the rules without the user's agreement. Several "obvious" rule fixes were tested in simulation first (`tests/sim.gd`). Do the same, and report the numbers.
 - Line endings: `.gitattributes` forces LF. Keep it, because Windows CRLF breaks the `.sh` scripts on the Pi.
+- The CI (`.github/workflows/pi-build.yml`) pins Godot **4.7.2**. Upgrading Godot means changing it there and in `docs/04-installation.md` together.

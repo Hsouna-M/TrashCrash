@@ -23,6 +23,14 @@ gitGraph
 
 On ne pousse jamais directement sur `main`.
 
+## Fusionner sur `main` = livrer sur le Pi
+Chaque fusion sur `main` qui touche `poc/` est **exportée automatiquement par GitHub** et **installée sur le Pi** au prochain lancement (s'il a internet). Donc :
+- `main` doit **toujours** être jouable : on ne fusionne pas un travail à moitié fini.
+- Avant de fusionner : le jeu se lance sur son PC, et `tests/sim.gd` passe.
+- Après la fusion : vérifier que la tâche **« Build Pi »** est verte dans l'onglet **Actions**. Si elle est rouge, la corriger en priorité (le Pi reste sur l'ancienne version en attendant).
+- Pour essayer une branche sur le Pi **avant** de fusionner : installation à la main + fichier `NO_UPDATE` (voir [`04-installation.md`](04-installation.md#installer-à-la-main-tester-une-branche-ou-pi-sans-internet)).
+- Ne pas modifier ni supprimer à la main la release `pi-latest` sur GitHub : elle est recréée à chaque fusion.
+
 ## Règles du projet
 - **Godot 4.7.2 pour tout le monde.** Si Godot propose de convertir le projet vers une autre version : refuser.
 - **Ne pas commiter** `poc/.godot/` ni `poc/build/` (déjà ignorés).
@@ -30,7 +38,7 @@ On ne pousse jamais directement sur `main`.
 - **Respecter la DA** : vert / orange / rouge réservés à la jauge CO₂ ; texte ≥ 18 px ; icônes 64×64, contour 3 px `#1E2A33`.
 - **Une scène Godot (`.tscn`) = une personne à la fois** : ces fichiers fusionnent mal. Prévenir l'équipe avant de modifier `main.tscn`.
 - Après un changement de règle : relancer `godot --headless --path poc -s tests/sim.gd` et noter le résultat dans la PR.
-- Tester sur le Pi au moins une fois par semaine.
+- Lancer le jeu sur le Pi au moins une fois par semaine (il se met à jour tout seul) et noter les FPS de `log.txt` en cas de doute.
 
 ## Messages de commit
 Verbe à l'impératif, en français, court : « Ajoute… », « Corrige… », « Équilibre… », « Documente… ».

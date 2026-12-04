@@ -6,8 +6,8 @@ Tout le monde utilise **la même version : Godot 4.7.2 (standard, pas .NET)**. U
 |---|---|---|
 | Git | Partager le code | Oui |
 | Godot 4.7.2 | Ouvrir, jouer, exporter le jeu | Oui |
-| Modèles d'export Godot 4.7.2 (~1 Go) | Exporter pour le Raspberry Pi | Seulement pour qui déploie sur le Pi |
-| SSH / SCP | Copier le jeu sur le Pi | Seulement pour qui déploie sur le Pi |
+| Modèles d'export Godot 4.7.2 (~1 Go) | Exporter pour le Raspberry Pi à la main | Non : GitHub exporte tout seul. Seulement pour tester une branche sur le Pi |
+| SSH / SCP | Copier le jeu sur le Pi à la main | Non : seulement pour tester une branche sur le Pi |
 | Un éditeur (VS Code…) | Confort | Non (Godot a son éditeur de script) |
 
 ---
@@ -129,12 +129,46 @@ Sous Windows, remplacer `godot` par `& "C:\Godot\Godot_v4.7.2-stable_win64_conso
 
 ---
 
-## Exporter et déployer sur le Raspberry Pi
+## Mettre le jeu sur le Raspberry Pi
 
-### Modèles d'export (une fois)
-Dans l'éditeur : *Éditeur → Gérer les modèles d'export → Télécharger et installer* (version 4.7.2).
+### Le cas normal : rien à faire à la main
+```mermaid
+flowchart LR
+    A[Pull request<br/>fusionnée sur main] --> B[GitHub Actions « Build Pi »<br/>vérifie, simule, exporte arm32]
+    B --> C[Release pi-latest<br/>matiere-pi.tar.gz + version.txt]
+    C -->|au lancement,<br/>si internet| D[Pi : update.sh]
+    D --> E[Le jeu démarre]
+```
+1. Fusionner sa pull request sur `main`.
+2. Attendre que la tâche **« Build Pi »** soit verte dans l'onglet **Actions** du dépôt (environ 5 min). Si elle est rouge : le jeu ne se lance pas ou un script a une erreur, ouvrir la tâche pour lire le message. Le Pi garde alors la version précédente.
+3. Sur le Pi : **Ports → Matiere en boucle**. S'il a internet, il télécharge la nouvelle version (quelques secondes) puis démarre.
+4. Vérifier le numéro de version en bas de l'écran titre : c'est le début du numéro du commit (visible sur GitHub).
 
-### Exporter
+**Personne n'a besoin d'installer les modèles d'export ni de brancher le Pi** pour ce cas.
+
+### Le Pi a besoin d'internet
+Au choix :
+- **Wi-Fi** (NetworkManager est installé sur le Pi de l'équipe, en cours de vérification) :
+  ```bash
+  nmcli device wifi list
+  sudo nmcli device wifi connect "NOM_DU_RESEAU" password "MOT_DE_PASSE"
+  ```
+  Le Pi s'en souvient et se reconnecte seul. Les réseaux d'entreprise (identifiant + mot de passe, WPA2-Enterprise) demandent une autre commande.
+- **Câble Ethernet** vers un PC qui partage sa connexion (voir « Partager internet avec le Pi » plus haut).
+
+Sans internet, le Pi lance simplement la dernière version reçue (la vérification abandonne après 3 secondes).
+
+### Premier lancement sur un nouveau Pi (une fois)
+Prérequis : X et le menu Ports installés (voir [`Plan – Hello Pi.md`](Plan%20–%20Hello%20Pi.md)), et internet. Sur le Pi (console : touche F4 dans EmulationStation) :
+```bash
+curl -fsSL https://raw.githubusercontent.com/Hsouna-M/TrashCrash/main/poc/pi/install.sh | bash
+```
+Puis redémarrer EmulationStation.
+
+### Installer à la main (tester une branche, ou Pi sans internet)
+Nécessite les **modèles d'export** (une fois) : dans l'éditeur, *Éditeur → Gérer les modèles d'export → Télécharger et installer* (version 4.7.2).
+
+Exporter :
 - Éditeur : *Projet → Exporter → « Linux arm32 (Pi) » → Exporter le projet*.
 - Ou en ligne de commande :
 ```bash
@@ -142,14 +176,15 @@ godot --headless --path poc --export-release "Linux arm32 (Pi)" build/pi/matiere
 ```
 Résultat : `poc/build/pi/matiere/matiere.arm32` et `matiere.pck` (le dossier `build/` n'est pas dans Git).
 
-### Copier sur le Pi
-Pi relié en Ethernet (voir « Partager internet »), adresse du Pi = `<IP>` :
+Copier sur le Pi (Pi relié en Ethernet, adresse du Pi = `<IP>`) :
 ```bash
 cd poc
-scp build/pi/matiere/matiere.arm32 build/pi/matiere/matiere.pck pi/run.sh pi@<IP>:RetroPie/roms/ports/matiere/
+scp build/pi/matiere/matiere.arm32 build/pi/matiere/matiere.pck pi/run.sh pi/update.sh pi@<IP>:RetroPie/roms/ports/matiere/
 scp "pi/Matiere en boucle.sh" pi@<IP>:RetroPie/roms/ports/
-ssh pi@<IP> "chmod +x ~/RetroPie/roms/ports/matiere/* ~/RetroPie/roms/ports/*.sh"
+ssh pi@<IP> "chmod +x ~/RetroPie/roms/ports/matiere/* ~/RetroPie/roms/ports/*.sh; touch ~/RetroPie/roms/ports/matiere/NO_UPDATE"
 ```
+Le fichier `NO_UPDATE` empêche la mise à jour automatique d'écraser cette version. **Le supprimer après le test** (`rm ~/RetroPie/roms/ports/matiere/NO_UPDATE`), sinon le Pi ne se mettra plus jamais à jour.
+
 Sans réseau : clé USB, mêmes fichiers, mêmes dossiers.
 
 ### Lancer sur le Pi
@@ -158,7 +193,8 @@ Détails et dépannage : [`poc/README.md`](../poc/README.md).
 
 ### Ce qui a été configuré sur le Pi de l'équipe (déjà fait)
 - Dépôts de paquets passés sur `legacy.raspbian.org` (Buster est archivé).
-- Paquets installés : `xserver-xorg`, `xinit`, `love`, `mesa-utils`.
+- Paquets installés : `xserver-xorg`, `xinit`, `love`, `mesa-utils`, `network-manager`.
 - Système « Ports » ajouté à `/etc/emulationstation/es_systems.cfg`.
+- Wi-Fi géré par NetworkManager, Ethernet par `dhcpcd` (fichiers `/etc/NetworkManager/conf.d/99-keep-eth0.conf` et ligne `denyinterfaces wlan0` dans `/etc/dhcpcd.conf`). **À vérifier** : la liaison Ethernet a été perdue juste après ce changement, cause pas encore trouvée.
 
 Sur un **autre** Pi, il faut refaire ces étapes : voir [`Plan – Hello Pi.md`](Plan%20–%20Hello%20Pi.md).

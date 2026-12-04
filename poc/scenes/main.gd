@@ -41,12 +41,25 @@ func _ready() -> void:
 	content = JSON.parse_string(FileAccess.get_file_as_string("res://data/cuisine.json"))
 	level = content.level
 	_build()
+	screens.version = _read_version()
 	screens.show_title()
 	var args := OS.get_cmdline_user_args()
 	if "--autoshot" in args:
 		_autoshot(args[args.find("--autoshot") + 1] if args.size() > args.find("--autoshot") + 1 else "user://")
-	print("MATIERE | arch=%s | driver=%s | gpu=%s" % [Engine.get_architecture_name(),
+	print("MATIERE | version=%s | arch=%s | driver=%s | gpu=%s" % [screens.version, Engine.get_architecture_name(),
 			RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name()])
+
+
+## Version du build : fichier VERSION posé à côté de l'exécutable par la CI (« 3f2a1c9 2026-12-05 »).
+## Absent (éditeur, export manuel) → « dev ».
+func _read_version() -> String:
+	var path := OS.get_executable_path().get_base_dir().path_join("VERSION")
+	if not FileAccess.file_exists(path):
+		return "dev"
+	var parts := FileAccess.get_file_as_string(path).strip_edges().split(" ", false)
+	if parts.is_empty():
+		return "dev"
+	return " · ".join(parts)
 
 
 func _build() -> void:

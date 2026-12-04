@@ -6,6 +6,7 @@ var mode := ""          # "" | title | end
 var button := Rect2()
 var info := {}          # données de l'écran de fin
 var materials := {}
+var version := "dev"    # affiché en bas de l'écran titre (fichier VERSION à côté de l'exécutable)
 
 
 func show_title() -> void:
@@ -48,6 +49,7 @@ func _draw_title() -> void:
 	Art.button(self, button, "Jouer")
 	Art.text(self, Art.text_font, Vector2(100, 612), "Entrée ou bouton A pour jouer", 20, Art.INK_SOFT)
 	Art.text(self, Art.text_font, Vector2(100, 640), "Quitter : Échap ici, ou Select + Start à tout moment", 20, Art.INK_SOFT)
+	Art.text(self, Art.text_font, Vector2(1210, 690), "version " + version, 18, Art.INK_SOFT, 2)
 
 	# À droite : la boucle du jeu résumée pour qui passe devant le stand.
 	draw_style_box(Art.box(Art.SURFACE, Art.INK, 3, 24), Rect2(690, 120, 520, 500))

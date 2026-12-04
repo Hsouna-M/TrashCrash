@@ -1,0 +1,99 @@
+# Build Pi : à chaque push sur main qui touche le jeu, vérifie le projet, exporte pour le
+# Raspberry Pi (Linux arm32) et publie la release « pi-latest ». Les Pi la téléchargent au lancement
+# (poc/pi/update.sh). Ne pas renommer la release ni les fichiers : les Pi déjà installés en dépendent.
+name: Build Pi
+
+on:
+  push:
+    branches: [main]
+    paths: ["poc/**", ".github/workflows/pi-build.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pi-build
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot + modèle d'export arm32
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-arm32
+
+      - name: Installer Godot ${{ env.GODOT_VERSION }}
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          tdir=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$tdir"
+          unzip -q -j /tmp/templates.tpz templates/linux_release.arm32 templates/version.txt -d "$tdir"
+          rm /tmp/godot.zip /tmp/templates.tpz
+
+      - name: Vérifier les scripts
+        run: |
+          G=~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          $G --headless --path poc --import > import.log 2>&1 || true
+          $G --headless --path poc --quit-after 60 > run.log 2>&1 || true
+          cat import.log run.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log run.log; then
+            echo "::error::Erreur de script : le jeu ne se lancerait pas."; exit 1
+          fi
+          bash -n poc/pi/update.sh poc/pi/install.sh poc/pi/run.sh "poc/pi/Matiere en boucle.sh"
+
+      - name: Simulation (120 parties)
+        run: |
+          G=~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          $G --headless --path poc -s tests/sim.gd 2>&1 | tee sim.log
+          grep "^SIM" sim.log || { echo "::error::La simulation n'a rien affiché."; exit 1; }
+          { echo "### Simulation"; echo '```'; grep "^SIM" sim.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Exporter pour le Pi (Linux arm32)
+        run: |
+          G=~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64
+          mkdir -p poc/build/pi/matiere
+          $G --headless --path poc --export-release "Linux arm32 (Pi)" build/pi/matiere/matiere.arm32
+          test -s poc/build/pi/matiere/matiere.arm32 && test -s poc/build/pi/matiere/matiere.pck
+
+      - name: Empaqueter
+        id: pack
+        run: |
+          v="${GITHUB_SHA::7} $(date -u +%F)"
+          d=poc/build/pi/matiere
+          cp poc/pi/run.sh poc/pi/update.sh "$d/"
+          chmod +x "$d/matiere.arm32" "$d/"*.sh
+          echo "$v" > "$d/VERSION"
+          echo "$v" > version.txt
+          tar -czf matiere-pi.tar.gz -C poc/build/pi matiere/matiere.arm32 matiere/matiere.pck matiere/run.sh matiere/update.sh matiere/VERSION
+          tar -tzvf matiere-pi.tar.gz
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "### Version publiée : \`$v\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publier la release pi-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete pi-latest --cleanup-tag -y || true
+          gh release create pi-latest matiere-pi.tar.gz version.txt \
+            --target "$GITHUB_SHA" \
+            --title "Pi – dernière version (${{ steps.pack.outputs.version }})" \
+            --notes "Construit automatiquement depuis ${GITHUB_SHA::7} sur main. Le Raspberry Pi télécharge cette version au lancement du jeu (poc/pi/update.sh). Ne pas modifier à la main."
